@@ -42,10 +42,10 @@ ggsave(NRS,filename = "NRS.pdf",width = 20,height = 10)
 rm(ExprHeatmap，fs，MDS，NRS)
 
 # run t-SNE/UMAP on at most 500/1000 cells per sample
-set.seed(2023666)
+set.seed(666) 
 sce <- cluster(sce, features = "type",
-               xdim = 10, ydim = 10, maxK = 20, seed = 2023666)
-ExprHeatmap_tSNE <- plotExprHeatmap(sce, features = "type",  
+               xdim = 10, ydim = 10, maxK = 20, seed = 666) 
+ExprHeatmap_tSNE <- plotExprHeatmap(sce, features = "type",   
                 by = "cluster_id", k = "meta20", 
                 bars = TRUE, perc = TRUE)
 pdf(file="ExprHeatmap_tSNE.pdf")
