@@ -176,6 +176,35 @@ table(rowData(da_res1$res)$p_adj < FDR_cutoff)
 plotDiffHeatmap(sce, rowData(da_resD1$res),all = TRUE, fdr = FDR_cutoff,sort_by ='none')
 plotDiffHeatmap(sce, rowData(da_resD2$res),all = TRUE, fdr = FDR_cutoff,sort_by ='none')
 
+##Differential analysis of marker expression in each cell type
+sce_D1 <- filterSCE(sce,condition %in% c('Mild', 'Severe') )
+sce_D1@metadata$cluster_codes$merging1
+
+sce_D1_subgroup<- filterSCE(sce_D1,cluster_id %in% c('Naive CD4+ T cell','Memory CD4+ T cell','Effector CD4+ T cell','Naive CD8+ T cell','Memory CD8+ T cell',
+                                                     'Treg','Effector CD8+ T cell','NK cell','Monocyte'), k = "merging1" )
+#min_cells <- 1e1
+#n_cells <- table(sce_D1_subgroup$sample_id)
+#samples_keep <- names(which(n_cells > min_cells))
+#sce_D1_subgroup <- filterSCE(sce_D1_subgroup, sample_id %in% samples_keep)
+
+p <- plotMedExprs(sce_D1_subgroup, k = "merging1", features = "type",
+                  facet_by = "cluster_id")
+p$facet$params$ncol <- 2
+p
+
+p$data
+each_cell <- ggplot(p$data,aes(fct_reorder(antigen,value),value,fill = condition)) + 
+  geom_boxplot(outlier.shape = 10,color = "black") + 
+  scale_fill_manual(values = c('#C6DEE0','#5B7493'))+ 
+  facet_wrap(~cluster_id,ncol =2)+ 
+  labs(x = NULL, y = "median expression") + 
+  theme(legend.position = "top") + 
+  ylim(0, 6) +
+  stat_compare_means(aes(group = condition,label = ..p.signif..),na.rm =T,bracket.size = 0.6,
+                     method = "t.test",label.y = 5.5)+  
+  theme_cowplot(12)+
+  theme(axis.text.x = element_text(angle=45,hjust = 1))
+ggsave('Comparison_of_markerexpression_each_cell.pdf',each_cell,limitsize = F)
 
 
 ###Differential analysis of overall marker expression
