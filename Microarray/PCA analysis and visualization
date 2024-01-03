@@ -1,0 +1,67 @@
+##PCA for the time （Day 1&2, week 1&2)
+eset_all <- exprs(palmieri_final)
+Batch <- 
+  as.character(Biobase::pData(palmieri_final)$Batch)
+severity <-
+  as.character(Biobase::pData(palmieri_final)$Factor.Value.MRAC.)
+design_all <- model.matrix(~Batch+severity)
+eset_all <- removeBatchEffect(eset_all,design = design_all)
+
+PCA <- prcomp(t(eset_all), scale = T)
+percentVar <- round(100*PCA$sdev^2/sum(PCA$sdev^2),1)
+sd_ratio <- sqrt(percentVar[2] / percentVar[1])
+#check the batch, timepoint and MRAC
+dataGG <- data.frame(PC1 = PCA$x[,1], PC2 = PCA$x[,2],
+                     MRAC =
+                       Biobase ::pData(palmieri_final)$Factor.Value.MRAC.,
+                     Time =
+                       Biobase::pData(palmieri_final)$Factor.Value.Time.,
+                     Batch =
+                       as.factor(Biobase ::pData(palmieri_final)$Batch))
+
+###different time points
+table(dataGG$Time)
+PCA_D1 <- ggplot(dataGG[dataGG$Time=='Day1',], aes(PC1, PC2)) +
+  geom_point(aes(shape = MRAC)) +
+  ggtitle("PCA plot of Day1 data") +
+  xlab(paste0("PC1, VarExp: ", percentVar[1], "%")) +
+  ylab(paste0("PC2, VarExp: ", percentVar[2], "%")) +
+  theme_cowplot()+
+  coord_fixed(ratio = sd_ratio) +
+  scale_color_nejm()+
+  scale_fill_nejm()+
+  stat_ellipse(aes(fill=MRAC),type="norm",geom="polygon",alpha=0.2)
+ggsave('PCA_D1.pdf',limitsize = F,width = 5,height = 4)
+PCA_D2 <- ggplot(dataGG[dataGG$Time=='Day2',], aes(PC1, PC2)) +
+  geom_point(aes(shape = MRAC)) +
+  ggtitle("PCA plot of Day2 data") +
+  xlab(paste0("PC1, VarExp: ", percentVar[1], "%")) +
+  ylab(paste0("PC2, VarExp: ", percentVar[2], "%")) +
+  theme_cowplot()+
+  coord_fixed(ratio = sd_ratio) +
+  scale_color_nejm()+
+  scale_fill_nejm()+
+  stat_ellipse(aes(fill=MRAC),type="norm",geom="polygon",alpha=0.2)
+ggsave('PCA_D2.pdf',limitsize = F,width = 5,height = 4)
+PCA_D7 <- ggplot(dataGG[dataGG$Time=='Day7',], aes(PC1, PC2)) +
+  geom_point(aes(shape = MRAC)) +
+  ggtitle("PCA plot of Day7 data") +
+  xlab(paste0("PC1, VarExp: ", percentVar[1], "%")) +
+  ylab(paste0("PC2, VarExp: ", percentVar[2], "%")) +
+  theme_cowplot()+
+  coord_fixed(ratio = sd_ratio) +
+  scale_color_nejm()+
+  scale_fill_nejm()+
+  stat_ellipse(aes(fill=MRAC),type="norm",geom="polygon",alpha=0.2)
+ggsave('PCA_D7.pdf',limitsize = F,width = 5,height = 4)
+PCA_D14 <- ggplot(dataGG[dataGG$Time=='Day14',], aes(PC1, PC2)) +
+  geom_point(aes(shape = MRAC)) +
+  ggtitle("PCA plot of Day14 data") +
+  xlab(paste0("PC1, VarExp: ", percentVar[1], "%")) +
+  ylab(paste0("PC2, VarExp: ", percentVar[2], "%")) +
+  theme_cowplot()+
+  coord_fixed(ratio = sd_ratio) +
+  scale_color_nejm()+
+  scale_fill_nejm()+
+  stat_ellipse(aes(fill=MRAC),type="norm",geom="polygon",alpha=0.2)
+ggsave('PCA_D14.pdf',limitsize = F,width = 5,height = 4)
