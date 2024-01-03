@@ -1,0 +1,26 @@
+ ibrary(ggalluvial)
+AdmissionR3_long <- pivot_longer(patientsinfo[,c('ap_number','Day1_Event','Day2_Event','Day7_Event','Day14_Event')],  
+                                 cols = -matches("^ap_number$"), 
+                                 names_to = "Day",
+                                 values_to = "Event")
+AdmissionR3_long <- AdmissionR3_long[!AdmissionR3_long$Event=='Planned',]
+AdmissionR3_long <- AdmissionR3_long[!AdmissionR3_long$Event=='Survival',]
+AdmissionR3_long$Event <- factor(AdmissionR3_long$Event, levels = c('cardiovascular','renal','respiratory',"MODS",'None','Death'))
+
+table(AdmissionR3_long[AdmissionR3_long$Day=='Day14_Event','Event']) 
+
+is_lodes_form(AdmissionR3_long,key = "Day",value = "Event",id = "ap_number")
+AdmissionR3_long$Day <- factor(AdmissionR3_long$Day,levels = c("Day1_Event" ,"Day2_Event","Day7_Event" ,"Day14_Event")) 
+ggplot(AdmissionR3_long,aes(x = Day, stratum =Event, alluvium = ap_number,
+                        fill = Event, label = Event)) +
+  scale_x_discrete(expand = c(0, 0)) +
+  geom_flow(width = 0.3, knot.pos = 0.1) +
+  geom_stratum(alpha = .4,color="grey20",width = 2/8) +
+  xlab("") + ylab("") +
+  scale_fill_jama()+
+  theme_cowplot()+
+  theme(panel.grid =element_blank()) +
+  theme(panel.border = element_blank()) +
+  theme(axis.line = element_blank(),axis.ticks =element_blank(),axis.text.y =element_blank())+   
+  theme(legend.position = "bottom")
+ggsave('sankeyplot.pdf',limitsize = F,width = 4,height = 4)
